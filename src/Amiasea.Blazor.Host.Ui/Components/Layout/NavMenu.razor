@@ -1,0 +1,37 @@
+﻿@using Microsoft.AspNetCore.Components.Routing
+@using Amiasea.Blazor.Contract.Ui;
+
+@inject IEnumerable<IUiModule> UiModules
+
+<script type="module" src="@Assets["Components/Layout/NavMenu.razor.js"]"></script>
+
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">Amiasea.Blazor.Host.Ui</a>
+    </div>
+</div>
+
+<nav-menu>
+    <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+    <div class="nav-scrollable">
+
+        <nav class="nav flex-column">
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                    <span class="bi bi-house-door-fill-nav-menu"></span> Home
+                </NavLink>
+            </div>
+
+            @foreach (var cap in UiModules.OrderBy(c => c.Order))
+            {
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="@cap.BaseRoute">
+                        <span class="@cap.IconCss"></span> @cap.DisplayName
+                    </NavLink>
+                </div>
+            }
+        </nav>
+    </div>
+</nav-menu>
+

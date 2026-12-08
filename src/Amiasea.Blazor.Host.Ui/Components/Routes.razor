@@ -1,0 +1,25 @@
+﻿@using Amiasea.Blazor.Contract.Ui;
+@using System.Reflection;
+
+@inject IEnumerable<IUiModule> UiModules
+
+<Router NotFoundPage="typeof(Pages.NotFound)"
+        AppAssembly="typeof(Program).Assembly"
+        AdditionalAssemblies="GetAdditionalAssemblies()">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+</Router>
+
+@code {
+    private Assembly[] GetAdditionalAssemblies()
+    {
+        // Always include the Client assembly + every registered capability
+        return UiModules
+            .Select(c => c.ComponentAssembly)
+            .Append(typeof(Client._Imports).Assembly)
+            .Distinct()
+            .ToArray();
+    }
+}

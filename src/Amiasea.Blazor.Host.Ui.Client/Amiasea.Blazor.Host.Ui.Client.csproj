@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
+    <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
+    <PackageReference Include="Amiasea.Blazor.Contract.Ui" Version="1.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Amiasea.Blazor.SourceGenerators\Amiasea.Blazor.SourceGenerators.csproj"
+                    OutputItemType="Analyzer"
+                    ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CapabilityProjects)' != '' And '$(Configuration)' == 'Debug'">
+    <ProjectReference Include="$(CapabilityProjects)" />
+  </ItemGroup>
+    
+  <Target Name="InjectCapabilityPackages"
+          BeforeTargets="CollectPackageReferences"
+          Condition="'$(CapabilityPackages)' != '' And '$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <_RawCapabilityPkg Include="$(CapabilityPackages)" />
+    </ItemGroup>
+  </Target>
+
+</Project>
