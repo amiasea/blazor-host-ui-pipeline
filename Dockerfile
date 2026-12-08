@@ -27,11 +27,7 @@ FROM source AS release-build
 
 ARG CapabilityPackages
 
-RUN --mount=type=secret,id=nugetconfig,target=/run/config/NuGet.Config \
-    CONFIG_ARG="" && \
-    if [ -f /run/config/NuGet.Config ]; then CONFIG_ARG="--configfile /run/config/NuGet.Config"; fi && \
-    dotnet restore src/Amiasea.Blazor.Host.Ui/Amiasea.Blazor.Host.Ui.csproj \
-        $CONFIG_ARG \
+RUN dotnet restore src/Amiasea.Blazor.Host.Ui/Amiasea.Blazor.Host.Ui.csproj \
         -p:Configuration=Release \
         -p:CapabilityPackages="$CapabilityPackages" \
     && dotnet publish src/Amiasea.Blazor.Host.Ui/Amiasea.Blazor.Host.Ui.csproj \
