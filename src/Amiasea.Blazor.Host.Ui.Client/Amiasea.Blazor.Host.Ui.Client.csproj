@@ -23,12 +23,13 @@
   <ItemGroup Condition="'$(CapabilityProjects)' != '' And '$(Configuration)' == 'Debug'">
     <ProjectReference Include="$(CapabilityProjects)" />
   </ItemGroup>
-    
+
   <Target Name="InjectCapabilityPackages"
           BeforeTargets="CollectPackageReferences"
           Condition="'$(CapabilityPackages)' != '' And '$(Configuration)' == 'Release'">
     <ItemGroup>
       <_RawCapabilityPkg Include="$(CapabilityPackages)" />
+      <PackageReference Include="$([System.String]::Copy('%(_RawCapabilityPkg.Identity)').Split('=').GetValue(0))" Version="$([System.String]::Copy('%(_RawCapabilityPkg.Identity)').Split('=').GetValue(1))" />
     </ItemGroup>
   </Target>
 
