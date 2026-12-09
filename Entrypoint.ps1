@@ -44,5 +44,5 @@ dotnet build $project --no-restore @msbuildProps
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "=== Step 3: dotnet run ==="
-dotnet run --project $project --no-build --no-restore @msbuildProps -- @args
+dotnet run --project $project --no-build --no-launch-profile --no-restore @msbuildProps -- @args
 exit $LASTEXITCODE
