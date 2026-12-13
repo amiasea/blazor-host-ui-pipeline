@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Amiasea.Blazor.Host.Ui.Client\Amiasea.Blazor.Host.Ui.Client.csproj" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="11.0.1" />
     <PackageReference Include="Amiasea.Blazor.Contract.Ui" Version="1.0.0" />
   </ItemGroup>
 
