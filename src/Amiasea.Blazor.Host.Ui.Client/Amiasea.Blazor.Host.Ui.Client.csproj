@@ -11,7 +11,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
-    <PackageReference Include="Amiasea.Blazor.Contract.Ui" Version="1.0.0" />
+    <PackageReference Include="Amiasea.Blazor.Contract.Ui" Version="1.0.3" />
   </ItemGroup>
 
   <ItemGroup>
