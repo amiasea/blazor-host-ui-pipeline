@@ -25,14 +25,16 @@ if ($configuration -eq "Debug") {
         throw "CapabilityProjects must be supplied when Configuration is Debug."
     }
     Write-Host "CapabilityProjects: '$env:CapabilityProjects'"
-    $msbuildProps += "-p:CapabilityProjects=$env:CapabilityProjects"
+    $escapedCapabilityProjects = $env:CapabilityProjects -replace ';', '%3B'
+    $msbuildProps += "-p:CapabilityProjects=$escapedCapabilityProjects"
 }
 elseif ($configuration -eq "Release") {
     if ([string]::IsNullOrWhiteSpace($env:CapabilityPackages)) {
         throw "CapabilityPackages must be supplied when Configuration is Release."
     }
     Write-Host "CapabilityPackages: '$env:CapabilityPackages'"
-    $msbuildProps += "-p:CapabilityPackages=$env:CapabilityPackages"
+    $escapedCapabilityPackages = $env:CapabilityPackages -replace ';', '%3B'
+    $msbuildProps += "-p:CapabilityPackages=$escapedCapabilityPackages"
 }
 
 Write-Host "=== Step 1: dotnet restore ==="
