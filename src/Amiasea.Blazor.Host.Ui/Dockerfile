@@ -4,25 +4,15 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 
 WORKDIR /src
 
-COPY nuget.config ./
+COPY NuGet.Config /root/.nuget/NuGet/NuGet.Config
 COPY . .
 
-RUN --mount=type=secret,id=codeartifact_token \
+RUN --mount=type=secret,id=nuget_token \
     set -eu; \
-    CONFIG=/tmp/nuget.config; \
-    trap 'rm -f "$CONFIG"' EXIT; \
-    cp /src/nuget.config "$CONFIG"; \
-    TOKEN="$(cat /run/secrets/codeartifact_token)"; \
-    test -n "$TOKEN"; \
-    dotnet nuget update source "orchard" \
-      --username aws \
-      --password "$TOKEN" \
-      --store-password-in-clear-text \
-      --configfile "$CONFIG"; \
-    unset TOKEN; \
+    export NUGET_AUTH_TOKEN="$(cat /run/secrets/nuget_token)"; \
+    test -n "$NUGET_AUTH_TOKEN"; \
     dotnet restore \
       blazor/Amiasea.Tannin.Host.Ui/Amiasea.Tannin.Host.Ui.csproj \
-      --configfile "$CONFIG" \
       -p:Configuration=Release
 
 RUN dotnet publish \

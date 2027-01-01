@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1.7
 FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute
+
+COPY NuGet.Config /root/.nuget/NuGet/NuGet.Config
 WORKDIR /workspace
 
 COPY src/Amiasea.Blazor.Host.Ui/ ./src/Amiasea.Blazor.Host.Ui/
