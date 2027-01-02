@@ -1,6 +1,7 @@
 using System.Reflection;
 using Amiasea.Blazor.Host.Ui.Components;
 using Amiasea.Blazor.Contract.Ui;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -54,7 +55,43 @@ app.MapRazorComponents<App>()
 
 app.MapHealthChecks("/health");
 
+await WaitForHealthyAsync(app.Services, app.Configuration, CancellationToken.None);
+
 app.Run();
+
+static async Task WaitForHealthyAsync(
+    IServiceProvider services,
+    IConfiguration configuration,
+    CancellationToken cancellationToken)
+{
+    var timeout = TimeSpan.FromSeconds(
+        configuration.GetValue("Health:StartupTimeoutSeconds", 120));
+    var interval = TimeSpan.FromSeconds(
+        configuration.GetValue("Health:StartupRetryIntervalSeconds", 2));
+
+    var healthCheckService = services.GetRequiredService<HealthCheckService>();
+    var deadline = DateTime.UtcNow + timeout;
+
+    while (DateTime.UtcNow < deadline)
+    {
+        var report = await healthCheckService.CheckHealthAsync(cancellationToken);
+        if (report.Status == HealthStatus.Healthy)
+        {
+            return;
+        }
+
+        await Task.Delay(interval, cancellationToken);
+    }
+
+    var finalReport = await healthCheckService.CheckHealthAsync(cancellationToken);
+    Console.Error.WriteLine($"Host failed to become healthy within {timeout}.");
+    foreach (var entry in finalReport.Entries)
+    {
+        Console.Error.WriteLine($"  {entry.Key}: {entry.Value.Status} - {entry.Value.Description}");
+    }
+
+    Environment.Exit(1);
+}
 
 sealed class ApiHealthCheck : IHealthCheck
 {

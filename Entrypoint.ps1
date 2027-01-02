@@ -1,18 +1,11 @@
 $ErrorActionPreference = "Stop"
 
 $project = "src/Amiasea.Blazor.Host.Ui/Amiasea.Blazor.Host.Ui.csproj"
-$nugetConfig = "/run/config/NuGet.Config"
 $artifactsPath = "/tmp/artifacts"
 $configuration = if ([string]::IsNullOrWhiteSpace($env:Configuration)) { "Debug" } else { $env:Configuration }
 
 Write-Host "=== Amiasea Blazor Host UI Entrypoint Starting ==="
 Write-Host "Configuration: $configuration"
-Write-Host "Mounted NuGet Config Exists ($nugetConfig): $(Test-Path $nugetConfig)"
-
-$restoreArgs = @()
-if (Test-Path $nugetConfig) {
-    $restoreArgs += @("--configfile", $nugetConfig)
-}
 
 $msbuildProps = @(
     "-p:Configuration=$configuration",
@@ -38,7 +31,7 @@ elseif ($configuration -eq "Release") {
 }
 
 Write-Host "=== Step 1: dotnet restore ==="
-dotnet restore $project @restoreArgs @msbuildProps
+dotnet restore $project @msbuildProps
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "=== Step 2: dotnet build ==="
