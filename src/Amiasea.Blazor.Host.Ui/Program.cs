@@ -1,6 +1,7 @@
 using System.Reflection;
 using Amiasea.Blazor.Host.Ui.Components;
 using Amiasea.Blazor.Contract.Ui;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,9 @@ builder.Services.AddRazorComponents()
     .AddInteractiveWebAssemblyComponents();
 
 builder.Services.AddDiscoveredUiModules(builder.Configuration);
+
+builder.Services.AddHttpClient();
+builder.Services.AddHealthChecks().AddCheck<ApiHealthCheck>("api");
 
 var app = builder.Build();
 
@@ -48,4 +52,42 @@ app.MapRazorComponents<App>()
     .AddInteractiveWebAssemblyRenderMode()
     .AddAdditionalAssemblies(additionalAssemblies.ToArray());
 
+app.MapHealthChecks("/health");
+
 app.Run();
+
+sealed class ApiHealthCheck : IHealthCheck
+{
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IConfiguration _configuration;
+
+    public ApiHealthCheck(IHttpClientFactory httpClientFactory, IConfiguration configuration)
+    {
+        _httpClientFactory = httpClientFactory;
+        _configuration = configuration;
+    }
+
+    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
+    {
+        var graphqlEndpoint = _configuration["Api:GraphQlEndpoint"];
+        if (string.IsNullOrWhiteSpace(graphqlEndpoint))
+        {
+            return HealthCheckResult.Unhealthy("Api__GraphQlEndpoint is not configured.");
+        }
+
+        var healthUrl = $"{new Uri(graphqlEndpoint).GetLeftPart(UriPartial.Authority)}/health";
+
+        try
+        {
+            using var client = _httpClientFactory.CreateClient();
+            using var response = await client.GetAsync(healthUrl, cancellationToken);
+            return response.IsSuccessStatusCode
+                ? HealthCheckResult.Healthy($"API returned {(int)response.StatusCode}.")
+                : HealthCheckResult.Unhealthy($"API returned {(int)response.StatusCode}.");
+        }
+        catch (Exception ex)
+        {
+            return HealthCheckResult.Unhealthy("API health probe failed.", ex);
+        }
+    }
+}
